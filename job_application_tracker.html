@@ -1,0 +1,293 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .tracker { padding: 1rem 0; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1.25rem; align-items: center; }
+  .top-bar input, .top-bar select { font-size: 13px; padding: 6px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+  .top-bar input { flex: 1; min-width: 160px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .stat-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .table-wrap { overflow-x: auto; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; min-width: 860px; }
+  thead th { background: var(--color-background-secondary); color: var(--color-text-secondary); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }
+  thead th:hover { color: var(--color-text-primary); }
+  tbody tr { border-bottom: 0.5px solid var(--color-border-tertiary); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--color-background-secondary); }
+  td { padding: 9px 12px; vertical-align: middle; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .p1 { background: #EEEDFE; color: #3C3489; }
+  .p2 { background: #E1F5EE; color: #085041; }
+  .p3 { background: #FAEEDA; color: #633806; }
+  .p4 { background: #FAECE7; color: #4A1B0C; }
+  @media (prefers-color-scheme: dark) {
+    .p1 { background: #26215C; color: #CECBF6; }
+    .p2 { background: #04342C; color: #9FE1CB; }
+    .p3 { background: #412402; color: #FAC775; }
+    .p4 { background: #4A1B0C; color: #F5C4B3; }
+  }
+  .s-投递中 { background: #E6F1FB; color: #0C447C; }
+  .s-已笔试 { background: #FAEEDA; color: #633806; }
+  .s-已面试 { background: #EAF3DE; color: #27500A; }
+  .s-已offer { background: #E1F5EE; color: #085041; }
+  .s-已拒 { background: #FCEBEB; color: #501313; }
+  .s-待回复 { background: #F1EFE8; color: #444441; }
+  @media (prefers-color-scheme: dark) {
+    .s-投递中 { background: #042C53; color: #B5D4F4; }
+    .s-已笔试 { background: #412402; color: #FAC775; }
+    .s-已面试 { background: #173404; color: #C0DD97; }
+    .s-已offer { background: #04342C; color: #9FE1CB; }
+    .s-已拒 { background: #501313; color: #F7C1C1; }
+    .s-待回复 { background: #2C2C2A; color: #B4B2A9; }
+  }
+  .ch-LinkedIn { background: #E6F1FB; color: #0C447C; }
+  .ch-Handshake { background: #EEEDFE; color: #3C3489; }
+  .ch-直接官网 { background: #F1EFE8; color: #444441; }
+  .ch-Networking { background: #E1F5EE; color: #085041; }
+  .ch-猎聘 { background: #FAEEDA; color: #633806; }
+  .ch-Indeed { background: #FAECE7; color: #712B13; }
+  .ch-Internal { background: #EAF3DE; color: #27500A; }
+  @media (prefers-color-scheme: dark) {
+    .ch-LinkedIn { background: #042C53; color: #B5D4F4; }
+    .ch-Handshake { background: #26215C; color: #CECBF6; }
+    .ch-直接官网 { background: #2C2C2A; color: #B4B2A9; }
+    .ch-Networking { background: #04342C; color: #9FE1CB; }
+    .ch-猎聘 { background: #412402; color: #FAC775; }
+    .ch-Indeed { background: #4A1B0C; color: #F5C4B3; }
+    .ch-Internal { background: #173404; color: #C0DD97; }
+  }
+  .add-btn { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--color-text-primary); }
+  .add-btn:hover { background: var(--color-background-secondary); }
+  .add-row { background: var(--color-background-secondary) !important; }
+  .add-row td { padding: 6px 8px; }
+  .add-row input, .add-row select { width: 100%; font-size: 12px; padding: 4px 6px; border-radius: 4px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+  .save-btn { background: var(--color-background-info); border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--color-text-info); font-weight: 500; }
+  .save-btn:hover { opacity: 0.85; }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 14px; padding: 2px 4px; border-radius: 4px; }
+  .del-btn:hover { color: var(--color-text-danger, #A32D2D); background: var(--color-background-danger, #FCEBEB); }
+  .sort-arrow { margin-left: 4px; opacity: 0.5; }
+  .empty-row td { text-align: center; color: var(--color-text-secondary); padding: 2rem; font-size: 13px; }
+  .export-btn { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 12px; font-size: 12px; cursor: pointer; color: var(--color-text-secondary); }
+  .export-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+</style>
+
+<div class="tracker">
+  <h2 style="sr-only">求职申请追踪表</h2>
+
+  <div class="stats" id="stats-row"></div>
+
+  <div class="top-bar">
+    <input type="text" id="search-input" placeholder="搜索公司 / JD..." />
+    <select id="filter-priority">
+      <option value="">全部优先级</option>
+      <option>Priority 1 中企在美分公司</option>
+      <option>Priority 2 中企在美创业部</option>
+      <option>Priority 3 美本土创业/华人</option>
+      <option>Secondary 美本土创业/Latino</option>
+      <option>Third 纯美startup</option>
+      <option>Have a try LA大雇主</option>
+      <option>Remote 全美远程</option>
+    </select>
+    <select id="filter-status">
+      <option value="">全部状态</option>
+      <option>投递中</option>
+      <option>待回复</option>
+      <option>已笔试</option>
+      <option>已面试</option>
+      <option>已offer</option>
+      <option>已拒</option>
+    </select>
+    <button class="add-btn" onclick="toggleAddRow()">+ 新增</button>
+    <button class="export-btn" onclick="exportCSV()">导出 CSV ↓</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th style="width:40px;">#</th>
+          <th style="width:130px;" onclick="sortBy('company')">公司 <span class="sort-arrow">↕</span></th>
+          <th style="width:150px;" onclick="sortBy('jd')">JD 职位 <span class="sort-arrow">↕</span></th>
+          <th style="width:96px;" onclick="sortBy('date')">投递日期 <span class="sort-arrow">↕</span></th>
+          <th style="width:90px;" onclick="sortBy('status')">状态 <span class="sort-arrow">↕</span></th>
+          <th style="width:80px;" onclick="sortBy('channel')">投递渠道 <span class="sort-arrow">↕</span></th>
+          <th style="width:90px;" onclick="sortBy('channelType')">渠道类型 <span class="sort-arrow">↕</span></th>
+          <th style="width:140px;" onclick="sortBy('priority')">优先级分类 <span class="sort-arrow">↕</span></th>
+          <th style="width:80px;">Networking</th>
+          <th style="width:130px;">备注</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const PRIORITIES = [
+  'Priority 1 中企在美分公司',
+  'Priority 2 中企在美创业部',
+  'Priority 3 美本土创业/华人',
+  'Secondary 美本土创业/Latino',
+  'Third 纯美startup',
+  'Have a try LA大雇主',
+  'Remote 全美远程',
+];
+const STATUSES = ['投递中','待回复','已笔试','已面试','已offer','已拒'];
+const CHANNELS = ['LinkedIn','Handshake','直接官网','Networking','猎聘','Indeed','Internal','其他'];
+const CHANNEL_TYPES = ['职场平台','官方渠道','人脉推荐','猎头','其他'];
+const PRIORITY_CLASS = {
+  'Priority 1 中企在美分公司':'p1',
+  'Priority 2 中企在美创业部':'p1',
+  'Priority 3 美本土创业/华人':'p2',
+  'Secondary 美本土创业/Latino':'p2',
+  'Third 纯美startup':'p3',
+  'Have a try LA大雇主':'p3',
+  'Remote 全美远程':'p4',
+};
+const SAMPLE = [
+  {id:1, company:'霸王茶姬', jd:'Marketing Manager', date:'2026-04-01', status:'待回复', channel:'Networking', channelType:'人脉推荐', priority:'Priority 2 中企在美创业部', networking:'是', note:'已联系LA HR'},
+  {id:2, company:'字节跳动', jd:'Operations Analyst', date:'2026-04-03', status:'已笔试', channel:'LinkedIn', channelType:'职场平台', priority:'Priority 1 中企在美分公司', networking:'是', note:'OA截止4/10'},
+  {id:3, company:'腾讯美国', jd:'Business Development', date:'2026-04-05', status:'投递中', channel:'直接官网', channelType:'官方渠道', priority:'Priority 1 中企在美分公司', networking:'否', note:''},
+  {id:4, company:'名创优品', jd:'Supply Chain Coordinator', date:'2026-04-06', status:'投递中', channel:'Handshake', channelType:'职场平台', priority:'Priority 2 中企在美创业部', networking:'否', note:''},
+  {id:5, company:'Figma', jd:'Product Ops', date:'2026-04-07', status:'已拒', channel:'LinkedIn', channelType:'职场平台', priority:'Third 纯美startup', networking:'否', note:'HR电话未通过'},
+];
+
+let data = JSON.parse(localStorage && localStorage.getItem ? (localStorage.getItem('jobApps') || 'null') : 'null') || SAMPLE.map(r=>({...r}));
+let nextId = Math.max(...data.map(r=>r.id), 0) + 1;
+let sortKey = 'date', sortDir = -1;
+let showAdd = false;
+
+function save() {
+  try { localStorage.setItem('jobApps', JSON.stringify(data)); } catch(e) {}
+}
+
+function getFiltered() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const fp = document.getElementById('filter-priority').value;
+  const fs = document.getElementById('filter-status').value;
+  return data.filter(r => {
+    if (q && !(r.company+r.jd+r.note).toLowerCase().includes(q)) return false;
+    if (fp && r.priority !== fp) return false;
+    if (fs && r.status !== fs) return false;
+    return true;
+  }).sort((a,b) => {
+    let av = a[sortKey]||'', bv = b[sortKey]||'';
+    return av < bv ? -sortDir : av > bv ? sortDir : 0;
+  });
+}
+
+function renderStats() {
+  const total = data.length;
+  const offer = data.filter(r=>r.status==='已offer').length;
+  const interview = data.filter(r=>r.status==='已面试').length;
+  const rejected = data.filter(r=>r.status==='已拒').length;
+  const networking = data.filter(r=>r.networking==='是').length;
+  const el = document.getElementById('stats-row');
+  el.innerHTML = [
+    {num: total, label: '总投递'},
+    {num: interview, label: '已面试'},
+    {num: offer, label: '已 Offer'},
+    {num: rejected, label: '已拒'},
+    {num: networking, label: 'Networking覆盖'},
+  ].map(s=>`<div class="stat"><div class="stat-num">${s.num}</div><div class="stat-label">${s.label}</div></div>`).join('');
+}
+
+function chClass(ch) {
+  const map = {'LinkedIn':'LinkedIn','Handshake':'Handshake','直接官网':'直接官网','Networking':'Networking','猎聘':'猎聘','Indeed':'Indeed','Internal':'Internal'};
+  return 'ch-'+(map[ch]||'直接官网');
+}
+
+function renderTable() {
+  renderStats();
+  const rows = getFiltered();
+  const tbody = document.getElementById('table-body');
+  let html = '';
+  if (!rows.length) {
+    html = `<tr class="empty-row"><td colspan="11">暂无匹配记录</td></tr>`;
+  } else {
+    rows.forEach((r, i) => {
+      const pc = PRIORITY_CLASS[r.priority]||'p3';
+      const sc = 's-'+(r.status||'投递中').replace(/\s/g,'');
+      const cc = chClass(r.channel);
+      html += `<tr data-id="${r.id}">
+        <td style="color:var(--color-text-secondary);font-size:11px;">${i+1}</td>
+        <td style="font-weight:500;">${esc(r.company)}</td>
+        <td>${esc(r.jd)}</td>
+        <td style="color:var(--color-text-secondary);font-size:12px;">${r.date||''}</td>
+        <td><span class="badge ${sc}">${r.status||''}</span></td>
+        <td><span class="badge ${cc}">${esc(r.channel)}</span></td>
+        <td style="color:var(--color-text-secondary);font-size:12px;">${esc(r.channelType)}</td>
+        <td><span class="badge ${pc}" style="font-size:10px;max-width:130px;overflow:hidden;text-overflow:ellipsis;display:inline-block;">${esc(r.priority)}</span></td>
+        <td style="text-align:center;">${r.networking==='是'?'<span style="color:#1D9E75;font-size:14px;">✓</span>':'<span style="color:var(--color-text-secondary);font-size:11px;">—</span>'}</td>
+        <td style="color:var(--color-text-secondary);font-size:12px;">${esc(r.note||'')}</td>
+        <td><button class="del-btn" onclick="deleteRow(${r.id})">✕</button></td>
+      </tr>`;
+    });
+  }
+  if (showAdd) {
+    html += `<tr class="add-row" id="add-row">
+      <td></td>
+      <td><input id="a-company" placeholder="公司名" /></td>
+      <td><input id="a-jd" placeholder="职位名称" /></td>
+      <td><input id="a-date" type="date" value="${new Date().toISOString().slice(0,10)}" /></td>
+      <td><select id="a-status">${STATUSES.map(s=>`<option>${s}</option>`).join('')}</select></td>
+      <td><select id="a-channel">${CHANNELS.map(c=>`<option>${c}</option>`).join('')}</select></td>
+      <td><select id="a-chtype">${CHANNEL_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></td>
+      <td><select id="a-priority">${PRIORITIES.map(p=>`<option>${p}</option>`).join('')}</select></td>
+      <td><select id="a-net"><option>否</option><option>是</option></select></td>
+      <td><input id="a-note" placeholder="备注" /></td>
+      <td><button class="save-btn" onclick="addRow()">保存</button></td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function toggleAddRow() { showAdd = !showAdd; renderTable(); if(showAdd) document.getElementById('a-company').focus(); }
+
+function addRow() {
+  const r = {
+    id: nextId++,
+    company: document.getElementById('a-company').value.trim(),
+    jd: document.getElementById('a-jd').value.trim(),
+    date: document.getElementById('a-date').value,
+    status: document.getElementById('a-status').value,
+    channel: document.getElementById('a-channel').value,
+    channelType: document.getElementById('a-chtype').value,
+    priority: document.getElementById('a-priority').value,
+    networking: document.getElementById('a-net').value,
+    note: document.getElementById('a-note').value.trim(),
+  };
+  if (!r.company) { document.getElementById('a-company').focus(); return; }
+  data.push(r); save(); showAdd = false; renderTable();
+}
+
+function deleteRow(id) {
+  if (!confirm('确认删除该条记录？')) return;
+  data = data.filter(r=>r.id!==id); save(); renderTable();
+}
+
+function sortBy(key) {
+  if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = 1; }
+  renderTable();
+}
+
+function exportCSV() {
+  const cols = ['公司','JD职位','投递日期','状态','投递渠道','渠道类型','优先级分类','Networking','备注'];
+  const keys = ['company','jd','date','status','channel','channelType','priority','networking','note'];
+  const rows = [cols.join(',')].concat(data.map(r=>keys.map(k=>`"${(r[k]||'').replace(/"/g,'""')}"`).join(',')));
+  const blob = new Blob(['\ufeff'+rows.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '求职追踪表.csv'; a.click();
+}
+
+document.getElementById('search-input').addEventListener('input', renderTable);
+document.getElementById('filter-priority').addEventListener('change', renderTable);
+document.getElementById('filter-status').addEventListener('change', renderTable);
+
+renderTable();
+</script>
